@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Отсечение отрезков и многоугольников — Lab 5</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Алгоритмы отсечения</h1>
+  <p>Сазерленд–Коэн · Лианг–Барски · Сайрус–Бек · Уайлер–Атертон · Quadtree</p>
+</header>
+
+<main>
+<section class="panel">
+  <h2>1. Отсечение отрезков: Sutherland-Cohen vs Liang-Barsky</h2>
+  <div class="io-grid">
+    <div class="input-col">
+      <label>Входные данные (формат лаб. 5)</label>
+      <textarea id="segInput" rows="14"></textarea>
+      <div class="row">
+        <button id="segRun" class="primary">Обработать</button>
+        <button id="segExample" class="secondary">Пример</button>
+        <button id="segDegenerate" class="secondary">Вырожденные случаи</button>
+      </div>
+      <div id="segMsg" class="msg"></div>
+    </div>
+    <div class="output-col">
+      <div class="dual-canvas">
+        <div class="canvas-cell">
+          <h3>Сазерленд–Коэн (структурный)</h3>
+          <canvas id="scCanvas"></canvas>
+          <div id="scStats" class="stats"></div>
+        </div>
+        <div class="canvas-cell">
+          <h3>Лианг–Барски (параметрический)</h3>
+          <canvas id="lbCanvas"></canvas>
+          <div id="lbStats" class="stats"></div>
+        </div>
+      </div>
+      <div class="legend">
+        <span><i class="sw" style="background:#4361ee"></i>окно</span>
+        <span><i class="sw" style="background:#4cc9f0"></i>исходные</span>
+        <span><i class="sw" style="background:#f72585"></i>видимые</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>2. Отсечение многоугольников (Weiler-Atherton)</h2>
+  <div class="io-grid">
+    <div class="input-col">
+      <label>Subject polygon + Clip polygon</label>
+      <textarea id="polyInput" rows="18"></textarea>
+      <div class="row">
+        <button id="polyRun" class="primary">Обработать</button>
+        <button id="polyExample" class="secondary">Пример (вогнутый)</button>
+        <button id="polyConcave" class="secondary">Сильно вогнутый</button>
+      </div>
+      <div id="polyMsg" class="msg"></div>
+    </div>
+    <div class="output-col">
+      <canvas id="polyCanvas"></canvas>
+      <div id="polyStats" class="stats"></div>
+      <div class="legend">
+        <span><i class="sw" style="background:#4361ee"></i>clip</span>
+        <span><i class="sw" style="background:#4cc9f0"></i>subject</span>
+        <span><i class="sw" style="background:#f72585"></i>результат</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>3. Производительность на больших данных (AABB + Quadtree)</h2>
+  <div class="row">
+    <label>Число сегментов: <input type="number" id="benchCount" value="500000" min="1000" step="1000"></label>
+    <label>Глубина quadtree: <input type="number" id="benchDepth" value="8" min="2" max="12"></label>
+    <button id="benchRun" class="primary">Сгенерировать и запустить</button>
+  </div>
+  <div id="benchMsg" class="msg"></div>
+  <div class="bench-view">
+    <canvas id="benchCanvas"></canvas>
+    <div class="fps-badge" id="fpsBadge">FPS: —</div>
+  </div>
+  <div id="benchStats" class="stats multi"></div>
+  <div class="charts">
+    <div class="chart-cell">
+      <h3>Время отсечения: linear vs Quadtree</h3>
+      <canvas id="chartSize"></canvas>
+    </div>
+    <div class="chart-cell">
+      <h3>Время запроса от глубины дерева</h3>
+      <canvas id="chartDepth"></canvas>
+    </div>
+  </div>
+  <div id="analyticsReport" class="stats"></div>
+</section>
+</main>
+
+<script src="js/geometry.js"></script>
+<script src="js/quadtree.js"></script>
+<script src="js/segments.js"></script>
+<script src="js/weiler-atherton.js"></script>
+<script src="js/renderer.js"></script>
+<script src="js/benchmark.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
