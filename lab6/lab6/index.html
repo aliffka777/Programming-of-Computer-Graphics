@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070D1A">
+<title>ЛР №6 * Процедурный косозубый фланец</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<h1>Косозубый фланец</h1>
+<div class="seed"><label for="seedInput">Seed</label>
+<input type="number" id="seedInput" value="4217" step="1">
+<button id="btnGenerate">Сгенерировать</button>
+<button id="btnSeedRandom">Случайный</button></div>
+</header>
+<main>
+<section class="stage">
+<div class="viewport" id="wrapMain" title="Левая кнопка мыши - вращение, колесо - масштаб">
+<canvas id="cvMain" aria-label="Перспектива"></canvas>
+<button id="btnResetCam">Сброс камеры</button>
+</div>
+<div class="views">
+<div class="viewport" id="wrapXY"><canvas id="cvXY" aria-label="OXY"></canvas><b>OXY</b></div>
+<div class="viewport" id="wrapXZ"><canvas id="cvXZ" aria-label="OXZ"></canvas><b>OXZ</b></div>
+<div class="viewport" id="wrapYZ"><canvas id="cvYZ" aria-label="OYZ"></canvas><b>OYZ</b></div>
+
+</div>
+<div class="stats">
+<section>
+<h2>Сетка</h2>
+<div class="counts">V <b id="topoV"></b> E <b id="topoE"></b> F <b id="topoF"></b></div>
+<code id="topoExpr"></code>
+<p>Центр масс <code id="sumCenter"></code></p>
+<p>Площадь <code id="sumArea"></code></p>
+</section>
+<section><h2>Матрица моделирования</h2><div id="matGrid"></div></section>
+</div>
+<details><summary>Параметры детали</summary><table><tbody id="paramBody"></tbody></table></details>
+<details><summary>Некоммутативность</summary>
+          <div class="kv"><span>T*R*v</span><code id="ncA">-</code></div>
+          <div class="kv"><span>R*T*v</span><code id="ncB">-</code></div>
+          <div class="kv"><span>‖Δ‖</span><code id="ncDelta" class="hl">-</code></div>
+</details>
+</section>
+<aside>
+<button id="btnResetTf">Сброс преобразований</button>
+        <section class="p-sec">
+          <h3>Масштаб</h3>
+          <div class="ctl"><div class="ctl-l"><label for="sSx">Sx</label><output id="vSx">1.00</output></div><input type="range" id="sSx" min="-2" max="2" step="0.05" value="1"></div>
+          <div class="ctl"><div class="ctl-l"><label for="sSy">Sy</label><output id="vSy">1.00</output></div><input type="range" id="sSy" min="-2" max="2" step="0.05" value="1"></div>
+          <div class="ctl"><div class="ctl-l"><label for="sSz">Sz</label><output id="vSz">1.00</output></div><input type="range" id="sSz" min="-2" max="2" step="0.05" value="1"></div>
+<p class="hidden" id="degenBadge">Нулевой масштаб</p>        </section>
+
+        <section class="p-sec">
+          <h3>Перенос</h3>
+          <div class="ctl"><div class="ctl-l"><label for="sTx">Δx</label><output id="vTx">0</output></div><input type="range" id="sTx" min="-160" max="160" step="1" value="0"></div>
+          <div class="ctl"><div class="ctl-l"><label for="sTy">Δy</label><output id="vTy">0</output></div><input type="range" id="sTy" min="-160" max="160" step="1" value="0"></div>
+          <div class="ctl"><div class="ctl-l"><label for="sTz">Δz</label><output id="vTz">0</output></div><input type="range" id="sTz" min="-160" max="160" step="1" value="0"></div>
+        </section>
+
+        <section class="p-sec">
+          <h3>Поворот</h3>
+          <div class="ctl"><div class="ctl-l"><label for="sRx">Rx</label><output id="vRx">0°</output></div><input type="range" id="sRx" min="-180" max="180" step="1" value="0"></div>
+          <div class="ctl"><div class="ctl-l"><label for="sRy">Ry</label><output id="vRy">0°</output></div><input type="range" id="sRy" min="-180" max="180" step="1" value="0"></div>
+          <div class="ctl"><div class="ctl-l"><label for="sRz">Rz</label><output id="vRz">0°</output></div><input type="range" id="sRz" min="-180" max="180" step="1" value="0"></div>
+        </section>
+
+        <section class="p-sec">
+          <h3>Ось вращения</h3>
+          <div class="axis-grid"><span></span><span>X</span><span>Y</span><span>Z</span>
+            <span class="axis-tag">P₁</span>
+            <input type="number" id="p1x" value="-140" step="any" aria-label="P1 x"><input type="number" id="p1y" value="-90" step="any" aria-label="P1 y"><input type="number" id="p1z" value="25" step="any" aria-label="P1 z">
+            <span class="axis-tag">P₂</span>
+            <input type="number" id="p2x" value="150" step="any" aria-label="P2 x"><input type="number" id="p2y" value="80" step="any" aria-label="P2 y"><input type="number" id="p2z" value="110" step="any" aria-label="P2 z">
+          </div>          <div class="ctl"><div class="ctl-l"><label for="sTheta">θ</label><output id="vTheta">0°</output></div><input type="range" id="sTheta" min="-180" max="180" step="1" value="0"></div>
+          <p class="note bad-note hidden" id="axisWarn">P₁ и P₂ совпадают - ось вырождена, поворот отключён.</p>
+</section>
+<details><summary>Камера и свет</summary>          <div class="ctl"><div class="ctl-l"><label for="sFov">FOV камеры</label><output id="vFov">55°</output></div><input type="range" id="sFov" min="30" max="110" step="1" value="55"></div>
+          <div class="ctl"><div class="ctl-l"><label for="sLAz">Свет * азимут</label><output id="vLAz">128°</output></div><input type="range" id="sLAz" min="0" max="360" step="1" value="128"></div>
+          <div class="ctl"><div class="ctl-l"><label for="sLEl">Свет * высота</label><output id="vLEl">38°</output></div><input type="range" id="sLEl" min="-85" max="85" step="1" value="38"></div>
+          <div class="ctl"><div class="ctl-l"><label for="sLInt">Интенсивность</label><output id="vLInt">1.05</output></div><input type="range" id="sLInt" min="0" max="2" step="0.05" value="1.05"></div>
+          <div class="ctl"><div class="ctl-l"><label for="sLAmb">Фоновый свет</label><output id="vLAmb">0.22</output></div><input type="range" id="sLAmb" min="0" max="0.8" step="0.02" value="0.22"></div>
+</details>
+<details><summary>Отображение</summary>          <div class="seg" id="modeSeg">
+            <button type="button" data-mode="solid" class="on">Тело</button>
+            <button type="button" data-mode="solidwire">Тело + каркас</button>
+            <button type="button" data-mode="wire">Каркас</button>
+          </div>
+          <label class="switch"><input type="checkbox" id="tglCull" checked><span>Отсечение нелицевых граней</span></label>
+          <label class="switch"><input type="checkbox" id="tglGrid" checked><span>Сетка и оси</span></label>
+          <label class="switch"><input type="checkbox" id="tglAxis" checked><span>Ось вращения P₁P₂</span></label>
+          <div class="ctl">
+            <div class="ctl-l"><label for="detail">Детализация</label></div>
+            <select id="detail"><option value="0">Исходная сетка</option><option value="1">×4</option><option value="2">×16</option></select></div>
+</details>
+<details><summary>Экспорт</summary>
+<button id="btnObj">OBJ</button> <button id="btnPng">PNG</button> <button id="btnJson">JSON</button>
+</details>
+</aside>
+</main>
+<div id="toast" role="status"></div>
+<noscript><p style="color:#fff;padding:20px">Для работы визуализации необходим JavaScript.</p></noscript>
+<script src="js/math3d.js"></script>
+<script src="js/rng.js"></script>
+<script src="js/geometry.js"></script>
+<script src="js/renderer.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
